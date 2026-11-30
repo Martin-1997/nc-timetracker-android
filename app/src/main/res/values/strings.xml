@@ -86,7 +86,7 @@
     <string name="goals_hours">Hours</string>
     <string name="goals_add">Add goal</string>
     <string name="goals_summary">%1$d h %2$s · %3$.1f h worked this period · %4$.1f h remaining</string>
-    <string name="goals_debt">%1$.1f h debt · %2$.1f h total remaining</string>
+    <string name="goals_debt">%1$.1f h past debt · %2$.1f h total remaining</string>
 
     <!-- Reports -->
     <string name="reports_group_by">Group by: %1$s</string>
