@@ -25,7 +25,10 @@ import org.mtier.timetracker.R
 import org.mtier.timetracker.data.api.dto.ReportItemDto
 import org.mtier.timetracker.ui.common.DateRangeRow
 import org.mtier.timetracker.ui.common.KeyDropdown
+import org.mtier.timetracker.ui.common.REPORT_DISPLAY_LIMIT
+import org.mtier.timetracker.ui.common.RowsNotice
 import org.mtier.timetracker.ui.common.ToggleChipGroup
+import org.mtier.timetracker.ui.common.csvCell
 import org.mtier.timetracker.ui.common.formatCents
 import org.mtier.timetracker.ui.common.formatDurationHms
 import org.mtier.timetracker.ui.common.shareFile
@@ -111,9 +114,12 @@ fun ReportsScreen(
         } else {
             ReportTotalsRow(state.items)
             LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
-                items(state.items) { item ->
+                items(state.items.take(REPORT_DISPLAY_LIMIT)) { item ->
                     ReportItemRow(item)
                     HorizontalDivider()
+                }
+                if (state.items.size > REPORT_DISPLAY_LIMIT) {
+                    item { RowsNotice(state.items.size, R.string.reports_rows_notice) }
                 }
             }
         }
@@ -177,7 +183,7 @@ private fun shareCsv(
         }
     val csv =
         (listOf(header) + rows)
-            .joinToString("\n") { row -> row.joinToString(",") { "\"${it.replace("\"", "\"\"")}\"" } }
+            .joinToString("\n") { row -> row.joinToString(",") { csvCell(it) } }
     shareFile(context, "report.csv", csv.toByteArray(), "text/csv")
 }
 

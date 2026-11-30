@@ -26,10 +26,8 @@
     <string name="sign_out_confirm_message">You will need to sign in again to continue tracking time.</string>
 
     <!-- Timer -->
-    <string name="timer_what_have_you_done">What have you done?</string>
     <string name="timer_start">Start</string>
     <string name="timer_stop">Stop</string>
-    <string name="timer_manual_entry">Manual entry</string>
     <string name="timer_no_description">no description</string>
     <string name="timer_quick_range">Quick range…</string>
     <string name="timer_edit_entry">Edit entry</string>
@@ -44,7 +42,7 @@
     <string name="timer_save">Save</string>
     <string name="timer_add_entry">Add entry</string>
     <string name="timer_delete_confirm_title">Confirmation required</string>
-    <string name="timer_delete_confirm_message">Are you sure you want to delete this entry?</string>
+    <string name="timer_delete_confirm_message">Are you sure you want to delete \"%1$s\"?</string>
 
     <!-- Projects -->
     <string name="projects_new_name">New project name</string>
@@ -129,4 +127,34 @@
     <string name="timelines_admin_approved">Approved</string>
     <string name="timelines_admin_rejected">Rejected</string>
     <string name="timelines_admin_save">Save status</string>
+
+    <!-- Upstream 1.1.0 parity -->
+    <string name="timer_what_are_you_working_on">What are you working on?</string>
+    <string name="timer_switch_to">Switch to…</string>
+    <string name="timer_switch">Switch</string>
+    <string name="timer_switch_hint">Stops the running timer and starts this one</string>
+    <string name="timer_running">Running</string>
+    <string name="timer_running_since">since %1$s</string>
+    <string name="timer_resume">Continue this entry</string>
+    <string name="timer_add_entry_manually">Add entry manually</string>
+    <string name="timer_add_entry_hint">for time you didn\'t track with the timer</string>
+    <string name="timer_what_did_you_work_on">What did you work on?</string>
+    <string name="timer_details_optional">Details (optional)</string>
+    <string name="timer_no_project">No project</string>
+    <string name="timer_no_tags">No tags</string>
+    <string name="timer_duration">Duration: %1$s</string>
+    <string name="timer_end_after_start">The end must be after the start.</string>
+    <string name="timer_fold">Fold</string>
+    <string name="timer_unfold">Unfold</string>
+    <string name="timer_fold_all">Fold all</string>
+    <string name="timer_unfold_all">Unfold all</string>
+    <string name="timer_cost_saved">Saved</string>
+    <string name="projects_users_not_loaded">The user list couldn\'t be loaded, so the allowed users can\'t be changed right now.</string>
+    <string name="goals_invalid">This goal has no valid %1$s. Please delete it and add it again.</string>
+    <string name="goals_part_project">project</string>
+    <string name="goals_part_hours">hours</string>
+    <string name="goals_part_interval">interval</string>
+    <string name="common_and">and</string>
+    <string name="reports_rows_notice">Showing the first %1$s of %2$s rows. Totals and downloads include all rows.</string>
+    <string name="timelines_rows_notice">Showing the first %1$s of %2$s rows. An exported timeline includes all rows.</string>
 </resources>

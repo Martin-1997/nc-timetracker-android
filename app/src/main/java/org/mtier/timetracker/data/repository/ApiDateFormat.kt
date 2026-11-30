@@ -18,4 +18,12 @@ fun Instant.toApiDateString(): String = API_DATE_FORMATTER.withZone(ZoneId.syste
 
 /** Java's getRawOffset is milliseconds east of UTC; the PHP side expects
  *  JS's getTimezoneOffset() convention (minutes *west* of UTC), so negate. */
-fun currentTzOffsetMinutes(): Int = -(TimeZone.getDefault().getOffset(System.currentTimeMillis()) / MILLIS_PER_MINUTE)
+fun currentTzOffsetMinutes(): Int = tzOffsetMinutesAt(Instant.now())
+
+/** The offset on [instant]'s date — differs from today's across a DST change (#151). */
+fun Instant.tzOffsetMinutes(): Int = tzOffsetMinutesAt(this)
+
+private fun tzOffsetMinutesAt(instant: Instant): Int = -(TimeZone.getDefault().getOffset(instant.toEpochMilli()) / MILLIS_PER_MINUTE)
+
+/** The phone's IANA time zone; reports group rows by its days (#323). */
+fun currentTimeZoneId(): String = ZoneId.systemDefault().id

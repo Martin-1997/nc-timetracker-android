@@ -188,6 +188,7 @@ interface TimeTrackerApi {
         @Query("timegroup") timegroup: String,
         @Query("filterProjectId") filterProjectId: String,
         @Query("filterClientId") filterClientId: String,
+        @Query("timezone") timezone: String,
     ): ReportResponse
 
     @GET("apps/timetracker/ajax/goals")
@@ -228,6 +229,7 @@ interface TimeTrackerApi {
         @Field("timegroup") timegroup: String,
         @Field("filterProjectId") filterProjectId: String,
         @Field("filterClientId") filterClientId: String,
+        @Field("timezone") timezone: String,
     ): Response<JsonObject>
 
     @GET("apps/timetracker/ajax/timelines")

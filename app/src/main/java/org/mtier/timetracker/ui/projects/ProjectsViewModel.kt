@@ -29,6 +29,9 @@ data class ProjectsUiState(
     val isAdmin: Boolean = false,
     val tags: List<TagDto> = emptyList(),
     val users: List<NextcloudUser> = emptyList(),
+    // false until the user list loaded; until then the members can't be
+    // changed, and aren't sent (an empty list would remove everyone, #364)
+    val usersLoaded: Boolean = false,
 )
 
 data class ProjectEditState(
@@ -102,7 +105,7 @@ class ProjectsViewModel
                 runCatching { tagsRepository.getTags() }
                     .onSuccess { uiState = uiState.copy(tags = it) }
                 runCatching { usersRepository.getUsers() }
-                    .onSuccess { uiState = uiState.copy(users = it) }
+                    .onSuccess { uiState = uiState.copy(users = it, usersLoaded = true) }
             }
         }
 
@@ -188,8 +191,12 @@ class ProjectsViewModel
                         color = state.color,
                         locked = state.locked,
                         archived = state.archived,
-                        allowedTagIds = state.allowedTagIds.toList(),
-                        allowedUserUids = state.allowedUserUids.toList(),
+                        // only for locked projects, like the web app
+                        allowedTagIds = state.allowedTagIds.toList().takeIf { uiState.isAdmin && state.locked },
+                        allowedUserUids =
+                            state.allowedUserUids.toList().takeIf {
+                                uiState.isAdmin && state.locked && uiState.usersLoaded
+                            },
                     )
                 }.onSuccess {
                     editState = null

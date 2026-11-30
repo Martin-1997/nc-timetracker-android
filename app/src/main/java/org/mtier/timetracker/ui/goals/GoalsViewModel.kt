@@ -79,7 +79,8 @@ class GoalsViewModel
 
         fun addGoal() {
             val hours = newGoalHours.trim()
-            if (hours.isEmpty()) return
+            // a goal needs a project, like in the web app
+            if (hours.isEmpty() || newGoalProjectId == null) return
             viewModelScope.launch {
                 runCatching { goalsRepository.addGoal(newGoalProjectId, hours, newGoalInterval) }
                     .onSuccess {

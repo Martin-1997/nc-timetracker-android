@@ -38,7 +38,9 @@ class TimerRepository
                 ).throwOnError()
         }
 
-        suspend fun stopTimer(name: String) {
+        /** The server keeps an existing name (#213); [name] only names an
+         *  entry that has none. "no description" never renames. */
+        suspend fun stopTimer(name: String = NO_DESCRIPTION) {
             api.stopTimer(doubleEncodeName(name)).throwOnError()
         }
 
@@ -84,15 +86,23 @@ class TimerRepository
             api
                 .updateWorkIntervalTime(
                     id,
-                    UpdateTimeRequest(start.toApiDateString(), end.toApiDateString(), currentTzOffsetMinutes()),
+                    UpdateTimeRequest(
+                        start = start.toApiDateString(),
+                        end = end.toApiDateString(),
+                        tzoffset = start.tzOffsetMinutes(),
+                        tzoffsetEnd = end.tzOffsetMinutes(),
+                    ),
                 ).throwOnError()
         }
 
+        @Suppress("LongParameterList")
         suspend fun addManualEntry(
             name: String,
             details: String,
             start: Instant,
             end: Instant,
+            projectId: Int? = null,
+            tagIds: List<Int> = emptyList(),
         ) {
             api
                 .addWorkInterval(
@@ -100,8 +110,11 @@ class TimerRepository
                     AddWorkIntervalRequest(
                         start = start.toApiDateString(),
                         end = end.toApiDateString(),
-                        tzoffset = currentTzOffsetMinutes(),
+                        tzoffset = start.tzOffsetMinutes(),
+                        tzoffsetEnd = end.tzOffsetMinutes(),
                         details = details,
+                        projectId = projectId?.toString() ?: "",
+                        tagId = tagIds.joinToString(","),
                     ),
                 ).throwOnError()
         }
@@ -117,3 +130,5 @@ class TimerRepository
             api.addCost(id, AddCostRequest(cost)).throwOnError()
         }
     }
+
+const val NO_DESCRIPTION = "no description"

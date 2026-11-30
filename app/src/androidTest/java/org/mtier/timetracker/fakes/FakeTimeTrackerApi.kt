@@ -179,6 +179,7 @@ class FakeTimeTrackerApi : TimeTrackerApi {
         timegroup: String,
         filterProjectId: String,
         filterClientId: String,
+        timezone: String,
     ): ReportResponse = notUsedInThisTest()
 
     override suspend fun getGoals(): GoalsResponse = notUsedInThisTest()
@@ -201,6 +202,7 @@ class FakeTimeTrackerApi : TimeTrackerApi {
         timegroup: String,
         filterProjectId: String,
         filterClientId: String,
+        timezone: String,
     ) = notUsedInThisTest()
 
     override suspend fun getTimelines(): TimelinesResponse = notUsedInThisTest()

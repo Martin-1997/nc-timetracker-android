@@ -103,6 +103,7 @@ fun ProjectsScreen(
             isAdmin = state.isAdmin,
             availableTags = state.tags,
             availableUsers = state.users,
+            usersLoaded = state.usersLoaded,
             onNameChanged = { name -> viewModel.updateEditState { it.copy(name = name) } },
             onClientChanged = { id -> viewModel.updateEditState { it.copy(clientId = id) } },
             onPickColor = { colorPickerTarget = ColorPickerTarget.EditProject },
@@ -288,6 +289,7 @@ private fun EditProjectDialog(
     isAdmin: Boolean,
     availableTags: List<TagDto>,
     availableUsers: List<NextcloudUser>,
+    usersLoaded: Boolean,
     onNameChanged: (String) -> Unit,
     onClientChanged: (Int?) -> Unit,
     onPickColor: () -> Unit,
@@ -340,11 +342,18 @@ private fun EditProjectDialog(
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.padding(top = 8.dp),
                         )
-                        ToggleChipGroup(
-                            items = availableUsers.map { it.uid to it.displayName },
-                            selectedIds = state.allowedUserUids,
-                            onToggle = onToggleUser,
-                        )
+                        if (usersLoaded) {
+                            ToggleChipGroup(
+                                items = availableUsers.map { it.uid to it.displayName },
+                                selectedIds = state.allowedUserUids,
+                                onToggle = onToggleUser,
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.projects_users_not_loaded),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

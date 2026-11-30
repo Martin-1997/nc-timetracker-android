@@ -75,6 +75,7 @@ class GoalsViewModelTest {
             advanceUntilIdle()
             api.addGoalErrorMessage = "bad request"
 
+            viewModel.onNewGoalProjectChanged(3)
             viewModel.onNewGoalHoursChanged("8")
             viewModel.addGoal()
             advanceUntilIdle()

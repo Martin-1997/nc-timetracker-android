@@ -20,8 +20,11 @@ data class EditProjectRequest(
     val color: String = "",
     val locked: String = "0",
     val archived: String = "0",
-    val allowedTags: String = "",
-    val allowedUsers: String = "",
+    // null = not sent: the server then leaves the project's allowed tags /
+    // members unchanged. Only sent for locked projects, and members only once
+    // the user list has loaded — an empty list would remove everyone (#364).
+    val allowedTags: String? = null,
+    val allowedUsers: String? = null,
 )
 
 @Serializable
@@ -50,7 +53,9 @@ data class UpdateTagsRequest(
 data class UpdateTimeRequest(
     val start: String,
     val end: String,
+    // UTC offsets on the start and end dates, not today's (#151)
     val tzoffset: Int,
+    val tzoffsetEnd: Int,
 )
 
 @Serializable
@@ -58,7 +63,10 @@ data class AddWorkIntervalRequest(
     val start: String,
     val end: String,
     val tzoffset: Int,
+    val tzoffsetEnd: Int,
     val details: String = "",
+    val projectId: String = "",
+    val tagId: String = "",
 )
 
 @Serializable

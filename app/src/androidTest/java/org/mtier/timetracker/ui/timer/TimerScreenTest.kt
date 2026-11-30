@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mtier.timetracker.data.local.InMemoryFoldedGroupsStore
 import org.mtier.timetracker.data.repository.ProjectsRepository
 import org.mtier.timetracker.data.repository.TagsRepository
 import org.mtier.timetracker.data.repository.TimerRepository
@@ -34,6 +35,7 @@ class TimerScreenTest {
             timerRepository = TimerRepository(api),
             projectsRepository = ProjectsRepository(api, FakeProjectsCache()),
             tagsRepository = TagsRepository(api, FakeTagsCache()),
+            foldedGroupsStore = InMemoryFoldedGroupsStore(),
         )
 
     @Test
@@ -47,14 +49,14 @@ class TimerScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("What have you done?").performTextInput("write instrumented tests")
+        composeRule.onNodeWithText("What are you working on?").performTextInput("write instrumented tests")
         composeRule.onNodeWithText("Start").performClick()
         composeRule.waitForIdle()
 
-        // Now running: the button relabels to Stop and the entry isn't in
-        // the completed list yet.
+        // Now running: the running card shows Stop, and the start bar
+        // switches tasks instead of starting.
         composeRule.onNodeWithText("Stop").assertExists()
-        composeRule.onNodeWithText("write instrumented tests").assertDoesNotExist()
+        composeRule.onNodeWithText("Switch").assertExists()
 
         composeRule.onNodeWithText("Stop").performClick()
         composeRule.waitForIdle()

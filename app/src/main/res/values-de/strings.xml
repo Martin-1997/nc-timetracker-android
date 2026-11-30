@@ -23,10 +23,8 @@
     <string name="sign_out_confirm_title">Abmelden?</string>
     <string name="sign_out_confirm_message">Du musst dich erneut anmelden, um die Zeiterfassung fortzusetzen.</string>
 
-    <string name="timer_what_have_you_done">Was hast du gemacht?</string>
     <string name="timer_start">Start</string>
     <string name="timer_stop">Stopp</string>
-    <string name="timer_manual_entry">Manueller Eintrag</string>
     <string name="timer_no_description">keine Beschreibung</string>
     <string name="timer_quick_range">Schnellauswahl…</string>
     <string name="timer_edit_entry">Eintrag bearbeiten</string>
@@ -41,7 +39,7 @@
     <string name="timer_save">Speichern</string>
     <string name="timer_add_entry">Eintrag hinzufügen</string>
     <string name="timer_delete_confirm_title">Bestätigung erforderlich</string>
-    <string name="timer_delete_confirm_message">Diesen Eintrag wirklich löschen?</string>
+    <string name="timer_delete_confirm_message">„%1$s“ wirklich löschen?</string>
 
     <string name="projects_new_name">Neuer Projektname</string>
     <string name="projects_add">Projekt hinzufügen</string>
@@ -118,4 +116,34 @@
     <string name="timelines_admin_approved">Genehmigt</string>
     <string name="timelines_admin_rejected">Abgelehnt</string>
     <string name="timelines_admin_save">Status speichern</string>
+
+    <!-- Upstream 1.1.0 parity -->
+    <string name="timer_what_are_you_working_on">Woran arbeitest du?</string>
+    <string name="timer_switch_to">Wechseln zu…</string>
+    <string name="timer_switch">Wechseln</string>
+    <string name="timer_switch_hint">Stoppt den laufenden Timer und startet diesen</string>
+    <string name="timer_running">Läuft</string>
+    <string name="timer_running_since">seit %1$s</string>
+    <string name="timer_resume">Diesen Eintrag fortsetzen</string>
+    <string name="timer_add_entry_manually">Eintrag manuell hinzufügen</string>
+    <string name="timer_add_entry_hint">für Zeit, die du nicht mit dem Timer erfasst hast</string>
+    <string name="timer_what_did_you_work_on">Woran hast du gearbeitet?</string>
+    <string name="timer_details_optional">Details (optional)</string>
+    <string name="timer_no_project">Kein Projekt</string>
+    <string name="timer_no_tags">Keine Tags</string>
+    <string name="timer_duration">Dauer: %1$s</string>
+    <string name="timer_end_after_start">Das Ende muss nach dem Start liegen.</string>
+    <string name="timer_fold">Einklappen</string>
+    <string name="timer_unfold">Ausklappen</string>
+    <string name="timer_fold_all">Alle einklappen</string>
+    <string name="timer_unfold_all">Alle ausklappen</string>
+    <string name="timer_cost_saved">Gespeichert</string>
+    <string name="projects_users_not_loaded">Die Benutzerliste konnte nicht geladen werden, daher können die erlaubten Benutzer gerade nicht geändert werden.</string>
+    <string name="goals_invalid">Diesem Ziel fehlt ein gültiger Wert für: %1$s. Bitte lösche es und lege es neu an.</string>
+    <string name="goals_part_project">Projekt</string>
+    <string name="goals_part_hours">Stunden</string>
+    <string name="goals_part_interval">Intervall</string>
+    <string name="common_and">und</string>
+    <string name="reports_rows_notice">Die ersten %1$s von %2$s Zeilen werden angezeigt. Summen und Downloads enthalten alle Zeilen.</string>
+    <string name="timelines_rows_notice">Die ersten %1$s von %2$s Zeilen werden angezeigt. Eine exportierte Timeline enthält alle Zeilen.</string>
 </resources>
