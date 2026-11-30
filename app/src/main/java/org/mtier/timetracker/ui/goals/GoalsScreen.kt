@@ -232,13 +232,18 @@ private fun GoalRow(
                     ),
                 style = MaterialTheme.typography.bodySmall,
             )
-            if (goal.debtHours > 0) {
-                Text(
-                    text = stringResource(R.string.goals_debt, goal.debtHours, goal.totalRemainingHours),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            // Always shown, like the web app's "Past Debt in Hours" / "Total Remaining Hours"
+            // columns: zero or negative debt (surplus from past periods) is meaningful too.
+            Text(
+                text = stringResource(R.string.goals_debt, goal.debtHours, goal.totalRemainingHours),
+                style = MaterialTheme.typography.bodySmall,
+                color =
+                    if (goal.debtHours > 0) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            )
         }
         Text(
             text = stringResource(R.string.common_delete),
