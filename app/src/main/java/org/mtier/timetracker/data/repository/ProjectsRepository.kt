@@ -48,8 +48,8 @@ class ProjectsRepository
             color: String,
             locked: Boolean,
             archived: Boolean,
-            allowedTagIds: List<Int>,
-            allowedUserUids: List<String>,
+            allowedTagIds: List<Int>?,
+            allowedUserUids: List<String>?,
         ) {
             api
                 .editProject(
@@ -60,8 +60,8 @@ class ProjectsRepository
                         color = color,
                         locked = if (locked) "1" else "0",
                         archived = if (archived) "1" else "0",
-                        allowedTags = allowedTagIds.joinToString(","),
-                        allowedUsers = allowedUserUids.joinToString(","),
+                        allowedTags = allowedTagIds?.joinToString(","),
+                        allowedUsers = allowedUserUids?.joinToString(","),
                     ),
                 ).throwOnError()
         }

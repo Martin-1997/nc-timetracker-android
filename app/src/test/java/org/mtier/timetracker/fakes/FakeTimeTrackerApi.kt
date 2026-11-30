@@ -196,6 +196,7 @@ class FakeTimeTrackerApi : TimeTrackerApi {
         timegroup: String,
         filterProjectId: String,
         filterClientId: String,
+        timezone: String,
     ): ReportResponse = notUsedInThisTest()
 
     @Suppress("LongParameterList")
@@ -208,6 +209,7 @@ class FakeTimeTrackerApi : TimeTrackerApi {
         timegroup: String,
         filterProjectId: String,
         filterClientId: String,
+        timezone: String,
     ) = notUsedInThisTest()
 
     override suspend fun getTimelines(): TimelinesResponse = notUsedInThisTest()

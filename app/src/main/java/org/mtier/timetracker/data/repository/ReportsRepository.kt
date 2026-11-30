@@ -32,5 +32,6 @@ class ReportsRepository
                     timegroup = timegroup,
                     filterProjectId = filterProjectIds.joinToString(","),
                     filterClientId = filterClientIds.joinToString(","),
+                    timezone = currentTimeZoneId(),
                 ).items
     }

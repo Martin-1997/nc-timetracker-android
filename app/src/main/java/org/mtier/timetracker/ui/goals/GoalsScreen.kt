@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.mtier.timetracker.R
@@ -117,7 +118,11 @@ private fun NewGoalForm(
             onIntervalChanged = onIntervalChanged,
             modifier = Modifier.padding(top = 8.dp),
         )
-        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Button(
+            onClick = onAdd,
+            enabled = selectedProjectId != null && hours.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        ) {
             Text(stringResource(R.string.goals_add))
         }
     }
@@ -178,6 +183,23 @@ private fun GoalIntervalDropdown(
     }
 }
 
+/** What an invalid goal lacks, e.g. "hours and interval". */
+@Composable
+private fun goalMissingParts(goal: GoalDto): String {
+    val parts =
+        buildList {
+            if (goal.projectId == null) add(stringResource(R.string.goals_part_project))
+            if (goal.hours < 1) add(stringResource(R.string.goals_part_hours))
+            if (goal.interval !in GOAL_INTERVALS) add(stringResource(R.string.goals_part_interval))
+        }
+    val and = stringResource(R.string.common_and)
+    return when (parts.size) {
+        0 -> ""
+        1 -> parts[0]
+        else -> parts.dropLast(1).joinToString(", ") + " $and " + parts.last()
+    }
+}
+
 @Composable
 private fun GoalRow(
     goal: GoalDto,
@@ -188,7 +210,17 @@ private fun GoalRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = goal.projectName ?: stringResource(R.string.timer_project))
+            Text(text = goal.projectName?.takeIf { it.isNotBlank() } ?: "–")
+            if (goal.invalid) {
+                // goals with an unknown interval or no hours, which add-goal accepted before
+                Text(
+                    text = stringResource(R.string.goals_invalid, goalMissingParts(goal)),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                return@Column
+            }
             Text(
                 text =
                     stringResource(

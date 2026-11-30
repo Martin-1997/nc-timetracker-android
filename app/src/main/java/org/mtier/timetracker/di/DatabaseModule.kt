@@ -13,12 +13,14 @@ import org.mtier.timetracker.data.local.CacheMetadataDao
 import org.mtier.timetracker.data.local.CacheStore
 import org.mtier.timetracker.data.local.ClientCacheDao
 import org.mtier.timetracker.data.local.ClientsCache
+import org.mtier.timetracker.data.local.FoldedGroupsStore
 import org.mtier.timetracker.data.local.ProjectCacheDao
 import org.mtier.timetracker.data.local.ProjectsCache
 import org.mtier.timetracker.data.local.RoomCacheStore
 import org.mtier.timetracker.data.local.RoomClientsCache
 import org.mtier.timetracker.data.local.RoomProjectsCache
 import org.mtier.timetracker.data.local.RoomTagsCache
+import org.mtier.timetracker.data.local.SharedPrefsFoldedGroupsStore
 import org.mtier.timetracker.data.local.TagCacheDao
 import org.mtier.timetracker.data.local.TagsCache
 import javax.inject.Singleton
@@ -68,4 +70,7 @@ abstract class CacheBindingsModule {
 
     @Binds
     abstract fun bindCacheStore(impl: RoomCacheStore): CacheStore
+
+    @Binds
+    abstract fun bindFoldedGroupsStore(impl: SharedPrefsFoldedGroupsStore): FoldedGroupsStore
 }

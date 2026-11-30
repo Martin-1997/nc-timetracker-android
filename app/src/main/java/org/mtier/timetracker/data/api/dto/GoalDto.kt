@@ -18,6 +18,9 @@ data class GoalDto(
     val debtHours: Double = 0.0,
     val remainingHours: Double = 0.0,
     val totalRemainingHours: Double = 0.0,
+    // Goals with an interval other than Weekly/Monthly, no project or no
+    // hours can't be computed; the server marks them and returns zeros.
+    val invalid: Boolean = false,
 )
 
 @Serializable

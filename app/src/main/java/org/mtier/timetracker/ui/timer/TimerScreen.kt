@@ -1,45 +1,84 @@
 package org.mtier.timetracker.ui.timer
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.mtier.timetracker.R
-import org.mtier.timetracker.data.api.dto.TagDto
 import org.mtier.timetracker.data.api.dto.WorkIntervalItemDto
 import org.mtier.timetracker.ui.common.DateRangeRow
-import org.mtier.timetracker.ui.common.DateTimePickerButton
 import org.mtier.timetracker.ui.common.formatDurationHms
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+private val CLOCK_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+/** HH:MM in the phone's local time. */
+private fun formatClock(epochSecond: Long): String =
+    CLOCK_FORMATTER.format(Instant.ofEpochSecond(epochSecond).atZone(ZoneId.systemDefault()))
+
+private fun timeRange(item: WorkIntervalItemDto): String {
+    val start = formatClock(item.start)
+    return if (item.running == 1) "$start –" else "$start – ${formatClock(item.start + (item.duration ?: 0))}"
+}
 
 @Composable
 fun TimerScreen(
@@ -48,36 +87,66 @@ fun TimerScreen(
 ) {
     val state = viewModel.uiState
 
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        TopBar(viewModel)
-
-        DateRangeRow(
-            from = viewModel.rangeFrom,
-            to = viewModel.rangeTo,
-            onFromChanged = viewModel::onRangeFromChanged,
-            onToChanged = viewModel::onRangeToChanged,
-            onPreset = viewModel::applyPreset,
-            onRefresh = viewModel::refresh,
-        )
-
-        state.errorMessage?.let {
-            Text(text = it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+    LazyColumn(modifier = modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        item {
+            Column(modifier = Modifier.padding(top = 16.dp)) {
+                state.runningEntry?.let { RunningCard(it, viewModel) }
+                StartBar(viewModel)
+                AddEntryRow(viewModel)
+                DateRangeRow(
+                    from = viewModel.rangeFrom,
+                    to = viewModel.rangeTo,
+                    onFromChanged = viewModel::onRangeFromChanged,
+                    onToChanged = viewModel::onRangeToChanged,
+                    onPreset = viewModel::applyPreset,
+                    onRefresh = viewModel::refresh,
+                )
+                if (viewModel.hasFoldableGroups()) {
+                    val allFolded = viewModel.allFolded()
+                    TextButton(onClick = { viewModel.setAllFolded(!allFolded) }) {
+                        Icon(
+                            if (allFolded) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown,
+                            contentDescription = null,
+                        )
+                        Text(stringResource(if (allFolded) R.string.timer_unfold_all else R.string.timer_fold_all))
+                    }
+                }
+                state.errorMessage?.let {
+                    Text(text = it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                }
+                if (state.isLoading && state.days.isEmpty()) {
+                    CircularProgressIndicator(modifier = Modifier.padding(top = 32.dp))
+                }
+            }
         }
 
-        if (state.isLoading && state.days.isEmpty()) {
-            CircularProgressIndicator(modifier = Modifier.padding(top = 32.dp))
-        } else {
-            LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
-                state.days.forEach { dayGroup ->
-                    item {
-                        Text(
-                            text = dayGroup.label,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(vertical = 8.dp),
-                        )
+        state.days.forEach { day ->
+            item(key = "day-${day.label}") {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                ) {
+                    Text(text = day.label, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = formatDurationHms(viewModel.totalOf(day.entries)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                }
+                HorizontalDivider()
+            }
+            day.groups.forEach { group ->
+                if (group.isFoldable) {
+                    item(key = "group-${day.label}-${group.name}") {
+                        GroupRow(day, group, viewModel)
+                        HorizontalDivider()
                     }
-                    items(dayGroup.items, key = { it.id }) { workItem ->
-                        WorkIntervalRow(workItem, viewModel)
+                }
+                if (!viewModel.isFolded(day, group)) {
+                    items(group.children, key = { it.id }) { workItem ->
+                        WorkIntervalRow(workItem, inGroup = group.isFoldable, viewModel = viewModel)
                         HorizontalDivider()
                     }
                 }
@@ -85,295 +154,349 @@ fun TimerScreen(
         }
     }
 
-    viewModel.editingNameDetails?.let { editState ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelEditingNameDetails,
-            title = { Text(stringResource(R.string.timer_edit_entry)) },
-            text = {
-                Column {
-                    OutlinedTextField(
-                        value = editState.name,
-                        onValueChange = { name -> viewModel.updateEditingNameDetails { it.copy(name = name) } },
-                        label = { Text(stringResource(R.string.timer_name)) },
-                        singleLine = true,
+    TimerDialogs(viewModel)
+}
+
+/** The running entry: editable name, project and tags, its live time, and Stop. */
+@Composable
+private fun RunningCard(
+    entry: WorkIntervalItemDto,
+    viewModel: TimerViewModel,
+) {
+    val state = viewModel.uiState
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RunningDot()
+                OutlinedTextField(
+                    value = viewModel.runningNameDraft ?: entry.name,
+                    onValueChange = viewModel::onRunningNameChanged,
+                    label = { Text(stringResource(R.string.timer_running)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { viewModel.commitRunningName() }),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp)
+                            .onFocusChanged { if (!it.isFocused) viewModel.commitRunningName() },
+                )
+            }
+            Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProjectPicker(
+                    projects = state.projects,
+                    selectedId = entry.projectId,
+                    onSelected = { viewModel.updateProject(entry, it) },
+                    modifier = Modifier.weight(1f),
+                )
+                TagsPicker(
+                    allTags = state.tags,
+                    selectedIds = entry.tags.map { it.id }.toSet(),
+                    allowNew = false,
+                    onConfirm = { viewModel.updateTags(entry, it) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = formatDurationHms(state.liveElapsedSeconds),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
                     )
-                    OutlinedTextField(
-                        value = editState.details,
-                        onValueChange = { details -> viewModel.updateEditingNameDetails { it.copy(details = details) } },
-                        label = { Text(stringResource(R.string.timer_details)) },
-                        modifier = Modifier.padding(top = 8.dp),
+                    Text(
+                        text = stringResource(R.string.timer_running_since, formatClock(entry.start)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            },
-            confirmButton = { Button(onClick = viewModel::saveNameDetails) { Text(stringResource(R.string.timer_save)) } },
-            dismissButton = {
-                Button(onClick = viewModel::cancelEditingNameDetails) { Text(stringResource(R.string.common_cancel)) }
-            },
-        )
-    }
-
-    viewModel.editingTime?.let { editState ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelEditingTime,
-            title = { Text(stringResource(R.string.timer_edit_time)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.timer_start_time))
-                    DateTimePickerButton(
-                        value = editState.start,
-                        onValueChanged = { start -> viewModel.updateEditingTime { it.copy(start = start) } },
-                    )
-                    Text(stringResource(R.string.timer_end_time), modifier = Modifier.padding(top = 8.dp))
-                    DateTimePickerButton(
-                        value = editState.end,
-                        onValueChanged = { end -> viewModel.updateEditingTime { it.copy(end = end) } },
-                    )
+                Button(onClick = viewModel::stopTimer) {
+                    Icon(Icons.Filled.Pause, contentDescription = null)
+                    Text(stringResource(R.string.timer_stop), modifier = Modifier.padding(start = 4.dp))
                 }
-            },
-            confirmButton = { Button(onClick = viewModel::saveEditingTime) { Text(stringResource(R.string.timer_save)) } },
-            dismissButton = {
-                Button(onClick = viewModel::cancelEditingTime) { Text(stringResource(R.string.common_cancel)) }
-            },
-        )
-    }
-
-    viewModel.manualEntry?.let { entry ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelManualEntry,
-            title = { Text(stringResource(R.string.timer_manual_entry)) },
-            text = {
-                Column {
-                    OutlinedTextField(
-                        value = entry.name,
-                        onValueChange = { name -> viewModel.updateManualEntry { it.copy(name = name) } },
-                        label = { Text(stringResource(R.string.timer_name)) },
-                        singleLine = true,
-                    )
-                    OutlinedTextField(
-                        value = entry.details,
-                        onValueChange = { details -> viewModel.updateManualEntry { it.copy(details = details) } },
-                        label = { Text(stringResource(R.string.timer_details)) },
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    Text(stringResource(R.string.timer_start_time), modifier = Modifier.padding(top = 8.dp))
-                    DateTimePickerButton(
-                        value = entry.start,
-                        onValueChanged = { start -> viewModel.updateManualEntry { it.copy(start = start) } },
-                    )
-                    Text(stringResource(R.string.timer_end_time), modifier = Modifier.padding(top = 8.dp))
-                    DateTimePickerButton(
-                        value = entry.end,
-                        onValueChanged = { end -> viewModel.updateManualEntry { it.copy(end = end) } },
-                    )
-                }
-            },
-            confirmButton = { Button(onClick = viewModel::saveManualEntry) { Text(stringResource(R.string.timer_add_entry)) } },
-            dismissButton = {
-                Button(onClick = viewModel::cancelManualEntry) { Text(stringResource(R.string.common_cancel)) }
-            },
-        )
-    }
-
-    viewModel.pendingDelete?.let { item ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text(stringResource(R.string.timer_delete_confirm_title)) },
-            text = { Text(stringResource(R.string.timer_delete_confirm_message)) },
-            confirmButton = { Button(onClick = viewModel::confirmDelete) { Text(stringResource(R.string.common_confirm)) } },
-            dismissButton = { Button(onClick = viewModel::cancelDelete) { Text(stringResource(R.string.common_cancel)) } },
-        )
+            }
+        }
     }
 }
 
 @Composable
-private fun TopBar(viewModel: TimerViewModel) {
+private fun RunningDot() {
+    val transition = rememberInfiniteTransition(label = "running-dot")
+    val alpha by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = PULSE_MIN_ALPHA,
+        animationSpec = infiniteRepeatable(tween(PULSE_MS), RepeatMode.Reverse),
+        label = "running-dot-alpha",
+    )
+    Box(
+        modifier =
+            Modifier
+                .size(12.dp)
+                .alpha(alpha)
+                .background(MaterialTheme.colorScheme.error, CircleShape),
+    )
+}
+
+/** Name, project and tags for the next timer; while one runs, starting it switches tasks (#298). */
+@Composable
+private fun StartBar(viewModel: TimerViewModel) {
     val state = viewModel.uiState
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            value = viewModel.workInput,
-            onValueChange = viewModel::onWorkInputChanged,
-            label = { Text(stringResource(R.string.timer_what_have_you_done)) },
-            singleLine = true,
-            modifier = Modifier.weight(1f),
-        )
-        Button(onClick = viewModel::onSubmitWorkInput, modifier = Modifier.padding(start = 8.dp)) {
-            Text(stringResource(if (state.isRunning) R.string.timer_stop else R.string.timer_start))
+    val next = viewModel.newTimer
+    val isRunning = state.isRunning
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth().padding(top = if (isRunning) 8.dp else 0.dp),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            OutlinedTextField(
+                value = next.name,
+                onValueChange = { name -> viewModel.updateNewTimer { it.copy(name = name) } },
+                label = {
+                    Text(stringResource(if (isRunning) R.string.timer_switch_to else R.string.timer_what_are_you_working_on))
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { viewModel.startFromBar() }),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProjectPicker(
+                    projects = state.projects,
+                    selectedId = next.projectId,
+                    onSelected = { id -> viewModel.updateNewTimer { it.copy(projectId = id) } },
+                    modifier = Modifier.weight(1f),
+                )
+                TagsPicker(
+                    allTags = state.tags,
+                    selectedIds = next.tagIds,
+                    allowNew = false,
+                    onConfirm = { ids -> viewModel.updateNewTimer { it.copy(tagIds = ids.mapNotNull(String::toIntOrNull).toSet()) } },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            val label = stringResource(if (isRunning) R.string.timer_switch else R.string.timer_start)
+            if (isRunning) {
+                OutlinedButton(onClick = viewModel::startFromBar, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Text(label, modifier = Modifier.padding(start = 4.dp))
+                }
+                Text(
+                    text = stringResource(R.string.timer_switch_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Button(onClick = viewModel::startFromBar, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Text(label, modifier = Modifier.padding(start = 4.dp))
+                }
+            }
         }
     }
-    if (state.isRunning) {
+}
+
+@Composable
+private fun AddEntryRow(viewModel: TimerViewModel) {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+        OutlinedButton(onClick = { viewModel.openManualEntry() }) {
+            Icon(Icons.Filled.Add, contentDescription = null)
+            Text(stringResource(R.string.timer_add_entry_manually), modifier = Modifier.padding(start = 4.dp))
+        }
         Text(
-            text = formatDurationHms(state.liveElapsedSeconds),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 4.dp),
+            text = stringResource(R.string.timer_add_entry_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    OutlinedButton(onClick = viewModel::openManualEntry, modifier = Modifier.padding(top = 8.dp)) {
-        Text(stringResource(R.string.timer_manual_entry))
+}
+
+/** A group of same-name entries of a day: resume, fold toggle, count and subtotal. */
+@Composable
+private fun GroupRow(
+    day: DayGroup,
+    group: NameGroup,
+    viewModel: TimerViewModel,
+) {
+    val folded = viewModel.isFolded(day, group)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        IconButton(onClick = { viewModel.resume(group.children.first()) }) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.timer_resume))
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .clickable { viewModel.toggleFolded(day, group) }
+                    .padding(vertical = 8.dp),
+        ) {
+            Icon(
+                if (folded) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown,
+                contentDescription = stringResource(if (folded) R.string.timer_unfold else R.string.timer_fold),
+            )
+            Text(
+                text = group.name,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Text(
+                text = group.children.size.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier =
+                    Modifier
+                        .padding(start = 8.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 8.dp),
+            )
+        }
+        Text(
+            text = formatDurationHms(viewModel.totalOf(group.children)),
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
     }
 }
 
 @Composable
 private fun WorkIntervalRow(
     item: WorkIntervalItemDto,
+    inGroup: Boolean,
     viewModel: TimerViewModel,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { viewModel.resume(item) }) {
-                Icon(
-                    Icons.Filled.PlayArrow,
-                    contentDescription = null,
-                )
-            }
-            Column(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .clickable { viewModel.openEditNameDetails(item) },
-            ) {
-                Text(text = item.name)
-                item.details?.takeIf { it.isNotBlank() }?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            IconButton(onClick = { viewModel.requestDelete(item) }) {
-                Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = null,
-                )
-            }
+    val isRunning = item.running == 1
+    val background =
+        when {
+            item.id == viewModel.highlightId -> MaterialTheme.colorScheme.tertiaryContainer
+            isRunning -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.surface
         }
-
-        ProjectSelector(item, viewModel)
-        TagsSelector(item, viewModel)
-
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-            OutlinedButton(onClick = { viewModel.openEditTime(item) }) {
-                Text(formatDurationHms((item.duration ?: 0).toLong()))
-            }
-            val status = viewModel.costStatus[item.id]
-            OutlinedTextField(
-                value = viewModel.costDraft(item),
-                onValueChange = { viewModel.onCostDraftChanged(item, it) },
-                label = { Text(stringResource(R.string.timer_cost)) },
-                singleLine = true,
-                isError = status == CostStatus.ERROR,
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(background)) {
+        if (inGroup) {
+            Spacer(
                 modifier =
                     Modifier
-                        .padding(start = 8.dp)
-                        .onFocusChanged { focusState ->
-                            if (!focusState.isFocused) viewModel.commitCost(item)
-                        },
+                        .width(3.dp)
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.primaryContainer),
             )
         }
-    }
-}
-
-@Composable
-private fun ProjectSelector(
-    item: WorkIntervalItemDto,
-    viewModel: TimerViewModel,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val projects = viewModel.uiState.projects
-    val selectedName =
-        projects.firstOrNull { it.id == item.projectId }?.name
-            ?: stringResource(R.string.timer_project)
-
-    Column {
-        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.padding(top = 4.dp)) {
-            Text(selectedName)
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(text = { Text("—") }, onClick = {
-                viewModel.updateProject(item, null)
-                expanded = false
-            })
-            projects.forEach { project ->
-                DropdownMenuItem(
-                    text = { Text(project.name) },
-                    onClick = {
-                        viewModel.updateProject(item, project.id)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun TagsSelector(
-    item: WorkIntervalItemDto,
-    viewModel: TimerViewModel,
-) {
-    var showDialog by remember { mutableStateOf(false) }
-    val label =
-        if (item.tags.isEmpty()) {
-            stringResource(R.string.timer_tags)
-        } else {
-            item.tags.joinToString(", ") { it.name }
-        }
-
-    OutlinedButton(onClick = { showDialog = true }, modifier = Modifier.padding(top = 4.dp)) {
-        Text(label)
-    }
-
-    if (showDialog) {
-        TagsPickerDialog(
-            allTags = viewModel.uiState.tags,
-            selectedTagIds = item.tags.map { it.id }.toSet(),
-            onDismiss = { showDialog = false },
-            onConfirm = { selectedIdsOrNames ->
-                viewModel.updateTags(item, selectedIdsOrNames)
-                showDialog = false
-            },
-        )
-    }
-}
-
-@Composable
-private fun TagsPickerDialog(
-    allTags: List<TagDto>,
-    selectedTagIds: Set<Int>,
-    onDismiss: () -> Unit,
-    onConfirm: (List<String>) -> Unit,
-) {
-    var selected by remember { mutableStateOf(selectedTagIds) }
-    var newTagName by remember { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.timer_tags)) },
-        text = {
-            Column {
-                allTags.forEach { tag ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Checkbox(
-                            checked = selected.contains(tag.id),
-                            onCheckedChange = { checked ->
-                                selected = if (checked) selected + tag.id else selected - tag.id
-                            },
-                        )
-                        Text(tag.name)
+        Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp, horizontal = if (inGroup) 8.dp else 0.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isRunning) {
+                    IconButton(onClick = viewModel::stopTimer) {
+                        Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.timer_stop))
+                    }
+                } else {
+                    IconButton(onClick = { viewModel.resume(item) }) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.timer_resume))
                     }
                 }
-                OutlinedTextField(
-                    value = newTagName,
-                    onValueChange = { newTagName = it },
-                    label = { Text(stringResource(R.string.tags_new_name)) },
-                    singleLine = true,
-                    modifier = Modifier.padding(top = 8.dp),
+                Column(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clickable { viewModel.openEditNameDetails(item) },
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = item.name, modifier = Modifier.weight(1f, fill = false))
+                        if (isRunning) RunningBadge()
+                    }
+                    item.details?.takeIf { it.isNotBlank() }?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                IconButton(onClick = { viewModel.requestDelete(item) }) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_delete))
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                ProjectPicker(
+                    projects = viewModel.uiState.projects,
+                    selectedId = item.projectId,
+                    onSelected = { viewModel.updateProject(item, it) },
+                    modifier = Modifier.weight(1f),
+                )
+                TagsPicker(
+                    allTags = viewModel.uiState.tags,
+                    selectedIds = item.tags.map { it.id }.toSet(),
+                    allowNew = true,
+                    onConfirm = { viewModel.updateTags(item, it) },
+                    modifier = Modifier.weight(1f),
                 )
             }
-        },
-        confirmButton = {
-            Button(onClick = {
-                val ids = selected.map { it.toString() }
-                val extra = newTagName.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
-                onConfirm(ids + extra)
-            }) { Text(stringResource(R.string.timer_save)) }
-        },
-        dismissButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
+
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                Column(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clickable(enabled = !isRunning) { viewModel.openEditTime(item) }
+                            .padding(vertical = 4.dp),
+                ) {
+                    Text(text = timeRange(item), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = formatDurationHms(viewModel.elapsed(item)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
+                val status = viewModel.costStatus[item.id]
+                OutlinedTextField(
+                    value = viewModel.costDraft(item),
+                    onValueChange = { viewModel.onCostDraftChanged(item, it) },
+                    label = { Text(stringResource(R.string.timer_cost)) },
+                    singleLine = true,
+                    isError = status == CostStatus.ERROR,
+                    supportingText =
+                        if (status == CostStatus.SUCCESS) {
+                            { Text(stringResource(R.string.timer_cost_saved)) }
+                        } else {
+                            null
+                        },
+                    modifier =
+                        Modifier
+                            .width(COST_FIELD_WIDTH.dp)
+                            .onFocusChanged { focusState ->
+                                if (!focusState.isFocused) viewModel.commitCost(item)
+                            },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RunningBadge() {
+    Text(
+        text = stringResource(R.string.timer_running),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onPrimary,
+        modifier =
+            Modifier
+                .padding(start = 6.dp)
+                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
+
+private const val PULSE_MIN_ALPHA = 0.3f
+private const val PULSE_MS = 750
+private const val COST_FIELD_WIDTH = 110

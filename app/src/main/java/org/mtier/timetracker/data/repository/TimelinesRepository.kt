@@ -41,6 +41,7 @@ class TimelinesRepository
                     timegroup = timegroup,
                     filterProjectId = filterProjectIds.joinToString(","),
                     filterClientId = filterClientIds.joinToString(","),
+                    timezone = currentTimeZoneId(),
                 ).throwOnError()
         }
 

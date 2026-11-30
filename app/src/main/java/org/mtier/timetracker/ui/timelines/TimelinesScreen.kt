@@ -24,6 +24,8 @@ import org.mtier.timetracker.data.api.dto.ReportItemDto
 import org.mtier.timetracker.data.api.dto.TimelineDto
 import org.mtier.timetracker.ui.common.DateRangeRow
 import org.mtier.timetracker.ui.common.KeyDropdown
+import org.mtier.timetracker.ui.common.REPORT_DISPLAY_LIMIT
+import org.mtier.timetracker.ui.common.RowsNotice
 import org.mtier.timetracker.ui.common.ToggleChipGroup
 import org.mtier.timetracker.ui.common.formatDurationHms
 import org.mtier.timetracker.ui.common.shareFile
@@ -111,9 +113,12 @@ fun TimelinesScreen(
         }
 
         LazyColumn(modifier = Modifier.padding(top = 8.dp).weight(1f)) {
-            items(state.items) { item ->
+            items(state.items.take(REPORT_DISPLAY_LIMIT)) { item ->
                 TimelineReportItemRow(item)
                 HorizontalDivider()
+            }
+            if (state.items.size > REPORT_DISPLAY_LIMIT) {
+                item { RowsNotice(state.items.size, R.string.timelines_rows_notice) }
             }
             item {
                 Text(
