@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,7 +50,7 @@ fun DashboardScreen(
 ) {
     val state = viewModel.uiState
 
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         DateRangeRow(
             from = viewModel.rangeFrom,
             to = viewModel.rangeTo,
@@ -114,7 +118,7 @@ private fun DashboardChart(
                 values = slices.map { valueOf(it).toFloat() },
                 modifier = Modifier.size(140.dp),
             )
-            Column(modifier = Modifier.padding(start = 16.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
                 slices.forEachIndexed { index, slice ->
                     if (valueOf(slice) <= 0) return@forEachIndexed
                     Row(modifier = Modifier.padding(vertical = 2.dp)) {
@@ -144,6 +148,10 @@ private fun DonutCanvas(
     val total = values.sum()
     Canvas(modifier = modifier) {
         val strokeWidth = size.minDimension * DONUT_STROKE_FRACTION
+        // A stroke is centred on the arc's edge: inset by half its width so the
+        // ring stays inside the canvas instead of spilling over the texts around it.
+        val inset = strokeWidth / 2
+        val arcSize = Size(size.minDimension - strokeWidth, size.minDimension - strokeWidth)
         var startAngle = START_ANGLE_TOP
         values.forEachIndexed { index, value ->
             if (value <= 0f || total <= 0f) return@forEachIndexed
@@ -153,6 +161,8 @@ private fun DonutCanvas(
                 startAngle = startAngle,
                 sweepAngle = sweep,
                 useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
                 style = Stroke(width = strokeWidth),
             )
             startAngle += sweep
