@@ -137,13 +137,15 @@ detekt {
 // credentials — play-service-account.json is gitignored, written only by
 // release.yml's publish-play-store job (itself gated on a repo variable so
 // it doesn't even run until that secret exists). Every other build/check
-// task is unaffected either way.
+// task is unaffected either way. release.yml uploads the signed App Bundle
+// it already built (publishReleaseBundle --artifact-dir), so nothing is
+// rebuilt here without the release keystore.
 val playServiceAccountFile = rootProject.file("play-service-account.json")
 if (playServiceAccountFile.exists()) {
     play {
         serviceAccountCredentials.set(playServiceAccountFile)
         track.set("internal")
-        defaultToAppBundles.set(false)
+        defaultToAppBundles.set(true)
     }
 }
 
