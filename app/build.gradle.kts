@@ -45,8 +45,8 @@ android {
         applicationId = "org.mtier.timetracker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10400
-        versionName = "1.4.0"
+        versionCode = 10402
+        versionName = "1.4.2"
 
         testInstrumentationRunner = "org.mtier.timetracker.HiltTestRunner"
     }

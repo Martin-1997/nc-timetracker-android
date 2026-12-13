@@ -1,0 +1,4 @@
+- Dashboard: the donut chart now stays inside its card instead of overlapping other content.
+- Goals: past debt and total remaining hours are always shown.
+- Now targets Android 16.
+- Updated libraries and build tools.

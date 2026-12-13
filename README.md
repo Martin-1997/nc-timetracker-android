@@ -81,7 +81,8 @@ source, not assumed from memory.
                                        commits and tags v1.2.2 (locally only)
 2. write the changelog, amend the commit if needed, review
 3. git push && git push origin v1.2.2  → this triggers release.yml
-4. release.yml checks: tag v1.2.2 == versionName 1.2.2 and versionCode increased
+4. release.yml checks: tag v1.2.2 == versionName 1.2.2, the tagged commit is on main
+                      and versionCode increased
                                      → then builds, creates the GitHub release, uploads to Play
 ```
 
@@ -90,6 +91,10 @@ PATCH` (1.2.2 → 10202), so minor and patch must stay below 100. Both values
 stay literals in `app/build.gradle.kts`, because F-Droid reads them from
 there. The changelogs for a release are
 `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt`.
+
+Run the script on an up-to-date `main` (or tag the merge commit after a
+release PR is merged): `release.yml` refuses a tag whose commit is not on
+`main`.
 
 If you amend the release commit in step 2, move the tag along with it:
 
