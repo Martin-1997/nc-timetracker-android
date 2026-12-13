@@ -1,0 +1,4 @@
+- Dashboard: Das Ringdiagramm bleibt jetzt innerhalb seiner Karte und überlappt keine anderen Inhalte mehr.
+- Ziele: Vergangene Rückstände und die insgesamt verbleibenden Stunden werden immer angezeigt.
+- Unterstützt jetzt Android 16 als Zielplattform.
+- Bibliotheken und Build-Werkzeuge aktualisiert.

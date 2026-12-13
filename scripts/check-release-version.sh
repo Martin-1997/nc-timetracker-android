@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run by release.yml before building: checks that the release tag matches the
-# version in app/build.gradle.kts, that versionCode increased since the
-# previous v* tag and that the changelogs for the new versionCode exist.
+# version in app/build.gradle.kts, that the tagged commit is on main, that
+# versionCode increased since the previous v* tag and that the changelogs for
+# the new versionCode exist.
 #
 # Usage: ./scripts/check-release-version.sh <tag>   (e.g. v1.2.2)
 # Needs the full tag history (actions/checkout with fetch-depth: 0).
@@ -33,6 +34,14 @@ version_code=$(read_code <"$gradle_file")
 
 [[ $tag == "v$version_name" ]] ||
     fail "tag $tag does not match versionName \"$version_name\" in $gradle_file (expected tag v$version_name)"
+
+# A tag on a feature branch releases code that main never gets (v1.4.1 did).
+if git rev-parse -q --verify refs/remotes/origin/main >/dev/null; then
+    git merge-base --is-ancestor "$tag" origin/main ||
+        fail "tag $tag points to a commit that is not on main; merge the branch first and tag the merge result"
+else
+    echo "origin/main not fetched; skipping the on-main check."
+fi
 
 if previous_tag=$(git describe --tags --abbrev=0 --match 'v*' "$tag^" 2>/dev/null); then
     previous_code=$(git show "$previous_tag:$gradle_file" | read_code)
