@@ -44,7 +44,7 @@ android {
     defaultConfig {
         applicationId = "org.mtier.timetracker"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 10400
         versionName = "1.4.0"
 
