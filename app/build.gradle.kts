@@ -92,6 +92,14 @@ android {
         buildConfig = true
     }
 
+    // AGP otherwise embeds an encrypted list of dependencies (readable only by
+    // Google) in the APK signing block and the bundle. F-Droid's and
+    // IzzyOnDroid's scanners flag it as an unknown blob, so leave it out.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
