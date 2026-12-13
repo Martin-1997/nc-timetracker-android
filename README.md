@@ -35,9 +35,9 @@ Every layer has unit test coverage (ViewModels, repositories, the Login
 Flow v2 polling loop, the Room cache's fallback behavior) plus an
 instrumented Compose UI test for the Timer start/stop critical path — see
 "Testing" below. A `release.yml` GitHub Actions workflow builds a signed
-release APK from a tagged push and attaches it to a GitHub Release, with
-an optional (secret-gated) Play Store upload job; `fastlane/metadata/`
-holds the store listing text both F-Droid and Play consume.
+release APK and App Bundle (AAB) from a tagged push and attaches both to a
+GitHub Release, with an optional (secret-gated) Play Store upload job that
+uploads that same signed AAB; `fastlane/metadata/` holds the store listing text both F-Droid and Play consume.
 
 **Compiles, installs, and has been manually verified against a live
 Nextcloud test instance.** `./gradlew ktlintCheck detekt assembleDebug
