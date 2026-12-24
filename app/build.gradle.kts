@@ -35,20 +35,20 @@ fun requiredSigningProperty(key: String): String =
         )
 
 android {
-    namespace = "org.mtier.timetracker"
+    namespace = "com.zeitler_it.nc_timetracker_android"
     // Compose 1.13 (BOM 2026.11.01) requires compiling against API 37.1
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "org.mtier.timetracker"
+        applicationId = "com.zeitler_it.nc_timetracker_android"
         minSdk = 26
         targetSdk = 36
         versionCode = 10402
         versionName = "1.4.2"
 
-        testInstrumentationRunner = "org.mtier.timetracker.HiltTestRunner"
+        testInstrumentationRunner = "com.zeitler_it.nc_timetracker_android.HiltTestRunner"
     }
 
     signingConfigs {

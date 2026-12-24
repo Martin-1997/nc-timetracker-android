@@ -15,6 +15,11 @@ naming:
   # splitting into one file per declaration.
   MatchingDeclarationName:
     active: false
+  # The package is the app ID, com.zeitler_it.nc_timetracker_android: the
+  # domain zeitler-it has a hyphen, which Java's naming rules turn into an
+  # underscore. Default pattern minus the ban on underscores.
+  PackageNaming:
+    packagePattern: '[a-z]+(\.[a-z][A-Za-z0-9_]*)*'
 
 style:
   MagicNumber:
