@@ -7,11 +7,11 @@
 -keepclasseswithmembers class kotlinx.serialization.json.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class org.mtier.timetracker.**$$serializer { *; }
--keepclassmembers class org.mtier.timetracker.** {
+-keep,includedescriptorclasses class com.zeitler_it.nc_timetracker_android.**$$serializer { *; }
+-keepclassmembers class com.zeitler_it.nc_timetracker_android.** {
     *** Companion;
 }
--keepclasseswithmembers class org.mtier.timetracker.** {
+-keepclasseswithmembers class com.zeitler_it.nc_timetracker_android.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 

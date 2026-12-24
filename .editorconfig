@@ -5,3 +5,6 @@ indent_size = 4
 insert_final_newline = true
 max_line_length = 140
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# The package is the app ID, com.zeitler_it.nc_timetracker_android, whose
+# underscores (from the hyphen in zeitler-it) this rule would reject.
+ktlint_standard_package-name = disabled
