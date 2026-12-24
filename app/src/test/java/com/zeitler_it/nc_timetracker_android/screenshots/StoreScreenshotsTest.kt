@@ -4,10 +4,13 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zeitler_it.nc_timetracker_android.R
 import com.zeitler_it.nc_timetracker_android.data.local.InMemoryFoldedGroupsStore
@@ -127,7 +130,20 @@ abstract class StoreScreenshotsTest(
     fun reports() {
         sample.applyReports(api)
         val viewModel = ReportsViewModel(ReportsRepository(api), projectsRepository, clientsRepository)
-        capture("4_reports.png", Destination.Reports, R.string.nav_reports) { ReportsScreen(it, viewModel) }
+        capture(
+            "4_reports.png",
+            Destination.Reports,
+            R.string.nav_reports,
+            // Past the filters to the totals and rows, which scroll with them;
+            // then past the list's top padding, which still showed the
+            // bottom edge of the export buttons.
+            beforeCapture = {
+                val list = composeRule.onNode(hasScrollToKeyAction())
+                list.performScrollToKey("totals")
+                val padding = with(composeRule.density) { 16.dp.toPx() }
+                list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, padding) }
+            },
+        ) { ReportsScreen(it, viewModel) }
     }
 
     @Test

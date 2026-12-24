@@ -201,6 +201,34 @@ class StoreSampleData(
                     totalDuration =
                         90 * MINUTE,
                 ),
+                // Enough rows that the screenshot can scroll the totals to the top.
+                ReportItemDto(
+                    name = t("Release testing", "Release-Tests"),
+                    project = app.name,
+                    client = acme.name,
+                    userUid = "sam",
+                    ftime = day(2),
+                    totalDuration = 110 * MINUTE,
+                    cost = 16_500,
+                ),
+                ReportItemDto(
+                    name = t("Content migration", "Inhaltsmigration"),
+                    project = website.name,
+                    client = acme.name,
+                    userUid = "alex",
+                    ftime = day(2),
+                    totalDuration = 75 * MINUTE,
+                    cost = 11_250,
+                ),
+                ReportItemDto(
+                    name = t("Onboarding call", "Onboarding-Termin"),
+                    project = support.name,
+                    client = northwind.name,
+                    userUid = "alex",
+                    ftime = day(3),
+                    totalDuration = 50 * MINUTE,
+                    cost = 6_650,
+                ),
             ),
         )
     }
