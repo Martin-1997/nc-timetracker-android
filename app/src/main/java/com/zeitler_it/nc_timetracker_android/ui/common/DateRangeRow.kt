@@ -1,6 +1,8 @@
 package com.zeitler_it.nc_timetracker_android.ui.common
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -33,8 +35,14 @@ fun DateRangeRow(
 ) {
     var presetMenuExpanded by remember { mutableStateOf(false) }
 
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-        Column {
+    // Wraps on narrow phones: in one row the end date and Retry didn't fit
+    // at 360 dp. The two dates stay together in their own Row.
+    FlowRow(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = 12.dp),
+    ) {
+        Column(modifier = Modifier.padding(end = 4.dp)) {
             OutlinedButton(onClick = { presetMenuExpanded = true }) {
                 Text(stringResource(R.string.timer_quick_range))
             }
@@ -50,10 +58,12 @@ fun DateRangeRow(
                 }
             }
         }
-        DatePickerButton(value = from, onValueChanged = onFromChanged)
-        Text("–", modifier = Modifier.padding(horizontal = 4.dp))
-        DatePickerButton(value = to, onValueChanged = onToChanged, bound = DateBound.END)
-        Button(onClick = onRefresh, modifier = Modifier.padding(start = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 4.dp)) {
+            DatePickerButton(value = from, onValueChanged = onFromChanged)
+            Text("–", modifier = Modifier.padding(horizontal = 4.dp))
+            DatePickerButton(value = to, onValueChanged = onToChanged, bound = DateBound.END)
+        }
+        Button(onClick = onRefresh) {
             Text(stringResource(R.string.common_retry))
         }
     }

@@ -19,9 +19,13 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private val DATE_LABEL_FORMATTER = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-private val DATE_TIME_LABEL_FORMATTER =
-    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
+// Getters, not values: a formatter takes the locale and time zone in effect
+// when it is created, so a stored one kept the first language after the
+// user changed it.
+private val DATE_LABEL_FORMATTER: DateTimeFormatter
+    get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+private val DATE_TIME_LABEL_FORMATTER: DateTimeFormatter
+    get() = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
 
 private fun combineDateAndTime(
     dateUtcMillis: Long,
