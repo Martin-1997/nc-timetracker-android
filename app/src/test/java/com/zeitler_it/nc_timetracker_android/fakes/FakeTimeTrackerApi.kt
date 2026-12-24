@@ -196,6 +196,9 @@ class FakeTimeTrackerApi : TimeTrackerApi {
         body: AddCostRequest,
     ) = notUsedInThisTest()
 
+    /** Null (the default) means no test expects a report call. */
+    var reportResponse: ReportResponse? = null
+
     @Suppress("LongParameterList")
     override suspend fun getReport(
         name: String,
@@ -207,7 +210,7 @@ class FakeTimeTrackerApi : TimeTrackerApi {
         filterProjectId: String,
         filterClientId: String,
         timezone: String,
-    ): ReportResponse = notUsedInThisTest()
+    ): ReportResponse = reportResponse ?: notUsedInThisTest()
 
     @Suppress("LongParameterList")
     override suspend fun postTimeline(
