@@ -60,6 +60,11 @@ identifiers, and all AjaxController endpoint contracts (paths, params,
 response shapes) were cross-checked against the actual PHP controller
 source, not assumed from memory.
 
+## Privacy
+
+The app collects no data and talks only to your own Nextcloud server. See
+[PRIVACY.md](PRIVACY.md).
+
 ## Testing
 
 - `./gradlew testDebugUnitTest` — ViewModels/repositories/AuthRepository's
