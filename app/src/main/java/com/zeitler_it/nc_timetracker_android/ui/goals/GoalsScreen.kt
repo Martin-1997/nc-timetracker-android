@@ -167,12 +167,12 @@ private fun GoalIntervalDropdown(
 
     Column(modifier = modifier) {
         OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(interval)
+            Text(goalIntervalLabel(interval))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             GOAL_INTERVALS.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = { Text(goalIntervalLabel(option)) },
                     onClick = {
                         onIntervalChanged(option)
                         expanded = false
@@ -226,7 +226,7 @@ private fun GoalRow(
                     stringResource(
                         R.string.goals_summary,
                         goal.hours,
-                        goal.interval,
+                        goalIntervalLabel(goal.interval),
                         goal.workedHoursCurrentPeriod,
                         goal.remainingHours,
                     ),
@@ -256,3 +256,13 @@ private fun GoalRow(
         )
     }
 }
+
+/** The translated name of a goal interval. The server's own values
+ *  ([GOAL_INTERVALS]) are still what is stored and sent. */
+@Composable
+private fun goalIntervalLabel(interval: String): String =
+    when (interval) {
+        "Weekly" -> stringResource(R.string.goals_interval_weekly)
+        "Monthly" -> stringResource(R.string.goals_interval_monthly)
+        else -> interval
+    }

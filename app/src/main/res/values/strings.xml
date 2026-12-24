@@ -108,6 +108,8 @@
     <string name="dashboard_time_by">Time by client / project</string>
     <string name="dashboard_cost_by">Cost by client / project</string>
     <string name="dashboard_no_data">No data to display</string>
+    <!-- An entry without client or project in the dashboard's legend -->
+    <string name="dashboard_not_set">Not set</string>
     <string name="dashboard_refresh">Refresh</string>
     <string name="dashboard_hours_minutes">%1$d hours %2$d minutes</string>
 
@@ -154,6 +156,8 @@
     <string name="goals_part_project">project</string>
     <string name="goals_part_hours">hours</string>
     <string name="goals_part_interval">interval</string>
+    <string name="goals_interval_weekly">Weekly</string>
+    <string name="goals_interval_monthly">Monthly</string>
     <string name="common_and">and</string>
     <string name="reports_rows_notice">Showing the first %1$s of %2$s rows. Totals and downloads include all rows.</string>
     <string name="timelines_rows_notice">Showing the first %1$s of %2$s rows. An exported timeline includes all rows.</string>

@@ -13,8 +13,10 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
+/** One client / project pair; null where the entries have none. */
 data class DashboardSlice(
-    val label: String,
+    val client: String?,
+    val project: String?,
     val durationSeconds: Long,
     val costCents: Int,
 )
@@ -29,7 +31,6 @@ data class DashboardUiState(
 }
 
 private const val DEFAULT_RANGE_DAYS = 29L
-private const val NOT_SET_LABEL = "Not set"
 
 @HiltViewModel
 class DashboardViewModel
@@ -86,10 +87,11 @@ class DashboardViewModel
 
         private fun groupByClientProject(items: List<ReportItemDto>): List<DashboardSlice> =
             items
-                .groupBy { "${it.client ?: NOT_SET_LABEL} / ${it.project ?: NOT_SET_LABEL}" }
-                .map { (label, group) ->
+                .groupBy { it.client to it.project }
+                .map { (key, group) ->
                     DashboardSlice(
-                        label = label,
+                        client = key.first,
+                        project = key.second,
                         durationSeconds = group.sumOf { it.totalDuration },
                         costCents = group.sumOf { it.cost ?: 0 },
                     )
