@@ -129,7 +129,7 @@ private fun DashboardChart(
                                     .background(SLICE_COLORS[index % SLICE_COLORS.size], CircleShape),
                         )
                         Text(
-                            text = "${slice.label}: ${formatValue(valueOf(slice))}",
+                            text = "${sliceLabel(slice)}: ${formatValue(valueOf(slice))}",
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(start = 6.dp),
                         )
@@ -179,4 +179,11 @@ private fun formatHoursMinutes(totalSeconds: Long): String {
     val h = totalSeconds / (SECONDS_PER_MINUTE * MINUTES_PER_HOUR)
     val m = (totalSeconds % (SECONDS_PER_MINUTE * MINUTES_PER_HOUR)) / SECONDS_PER_MINUTE
     return "${h}h ${m}m"
+}
+
+/** "Client / Project", with a translated "Not set" for a missing one. */
+@Composable
+private fun sliceLabel(slice: DashboardSlice): String {
+    val notSet = stringResource(R.string.dashboard_not_set)
+    return "${slice.client ?: notSet} / ${slice.project ?: notSet}"
 }

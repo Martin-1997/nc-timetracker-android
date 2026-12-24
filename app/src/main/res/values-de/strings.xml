@@ -98,6 +98,7 @@
     <string name="dashboard_time_by">Zeit nach Kunde / Projekt</string>
     <string name="dashboard_cost_by">Kosten nach Kunde / Projekt</string>
     <string name="dashboard_no_data">Keine Daten vorhanden</string>
+    <string name="dashboard_not_set">Nicht festgelegt</string>
     <string name="dashboard_refresh">Aktualisieren</string>
     <string name="dashboard_hours_minutes">%1$d Stunden %2$d Minuten</string>
 
@@ -143,6 +144,8 @@
     <string name="goals_part_project">Projekt</string>
     <string name="goals_part_hours">Stunden</string>
     <string name="goals_part_interval">Intervall</string>
+    <string name="goals_interval_weekly">Wöchentlich</string>
+    <string name="goals_interval_monthly">Monatlich</string>
     <string name="common_and">und</string>
     <string name="reports_rows_notice">Die ersten %1$s von %2$s Zeilen werden angezeigt. Summen und Downloads enthalten alle Zeilen.</string>
     <string name="timelines_rows_notice">Die ersten %1$s von %2$s Zeilen werden angezeigt. Eine exportierte Timeline enthält alle Zeilen.</string>
