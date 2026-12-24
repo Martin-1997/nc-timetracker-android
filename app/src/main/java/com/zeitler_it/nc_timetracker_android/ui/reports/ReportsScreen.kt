@@ -2,6 +2,7 @@ package com.zeitler_it.nc_timetracker_android.ui.reports
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,86 +42,94 @@ fun ReportsScreen(
     val state = viewModel.uiState
     val context = LocalContext.current
 
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        Row {
-            KeyDropdown(
-                selected = viewModel.group1,
-                options = REPORT_GROUP_OPTIONS,
-                labelRes = R.string.reports_group_by,
-                onSelected = viewModel::onGroup1Changed,
-                modifier = Modifier.weight(1f),
-            )
-            KeyDropdown(
-                selected = viewModel.group2,
-                options = REPORT_GROUP2_OPTIONS,
-                labelRes = R.string.reports_then_by,
-                onSelected = viewModel::onGroup2Changed,
-                modifier = Modifier.weight(1f).padding(start = 8.dp),
-            )
-        }
-        KeyDropdown(
-            selected = viewModel.timegroup,
-            options = REPORT_TIMEGROUP_OPTIONS,
-            labelRes = R.string.reports_interval,
-            onSelected = viewModel::onTimegroupChanged,
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        )
+    // One scrolling list: the filters scroll away so the results can use
+    // the whole height. In a fixed column above the list they left room
+    // for about one row on a 360x720 dp phone.
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+    ) {
+        item(key = "filters") {
+            Column {
+                Row {
+                    KeyDropdown(
+                        selected = viewModel.group1,
+                        options = REPORT_GROUP_OPTIONS,
+                        labelRes = R.string.reports_group_by,
+                        onSelected = viewModel::onGroup1Changed,
+                        modifier = Modifier.weight(1f),
+                    )
+                    KeyDropdown(
+                        selected = viewModel.group2,
+                        options = REPORT_GROUP2_OPTIONS,
+                        labelRes = R.string.reports_then_by,
+                        onSelected = viewModel::onGroup2Changed,
+                        modifier = Modifier.weight(1f).padding(start = 8.dp),
+                    )
+                }
+                KeyDropdown(
+                    selected = viewModel.timegroup,
+                    options = REPORT_TIMEGROUP_OPTIONS,
+                    labelRes = R.string.reports_interval,
+                    onSelected = viewModel::onTimegroupChanged,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
 
-        Text(
-            text = stringResource(R.string.reports_filter_projects),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(top = 12.dp),
-        )
-        ToggleChipGroup(
-            items = state.projects.map { it.id to it.name },
-            selectedIds = viewModel.filterProjectIds,
-            onToggle = viewModel::toggleFilterProject,
-        )
-        Text(
-            text = stringResource(R.string.reports_filter_clients),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(top = 12.dp),
-        )
-        ToggleChipGroup(
-            items = state.clients.map { it.id to it.name },
-            selectedIds = viewModel.filterClientIds,
-            onToggle = viewModel::toggleFilterClient,
-        )
+                Text(
+                    text = stringResource(R.string.reports_filter_projects),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                ToggleChipGroup(
+                    items = state.projects.map { it.id to it.name },
+                    selectedIds = viewModel.filterProjectIds,
+                    onToggle = viewModel::toggleFilterProject,
+                )
+                Text(
+                    text = stringResource(R.string.reports_filter_clients),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                ToggleChipGroup(
+                    items = state.clients.map { it.id to it.name },
+                    selectedIds = viewModel.filterClientIds,
+                    onToggle = viewModel::toggleFilterClient,
+                )
 
-        DateRangeRow(
-            from = viewModel.rangeFrom,
-            to = viewModel.rangeTo,
-            onFromChanged = viewModel::onRangeFromChanged,
-            onToChanged = viewModel::onRangeToChanged,
-            onPreset = viewModel::applyPreset,
-            onRefresh = viewModel::refresh,
-        )
+                DateRangeRow(
+                    from = viewModel.rangeFrom,
+                    to = viewModel.rangeTo,
+                    onFromChanged = viewModel::onRangeFromChanged,
+                    onToChanged = viewModel::onRangeToChanged,
+                    onPreset = viewModel::applyPreset,
+                    onRefresh = viewModel::refresh,
+                )
 
-        Row(modifier = Modifier.padding(top = 8.dp)) {
-            Button(onClick = { shareCsv(context, state.items) }) {
-                Text(stringResource(R.string.reports_export_csv))
+                Row(modifier = Modifier.padding(top = 8.dp)) {
+                    Button(onClick = { shareCsv(context, state.items) }) {
+                        Text(stringResource(R.string.reports_export_csv))
+                    }
+                    Button(onClick = { shareJson(context, state.items) }, modifier = Modifier.padding(start = 8.dp)) {
+                        Text(stringResource(R.string.reports_export_json))
+                    }
+                }
+
+                state.errorMessage?.let {
+                    Text(text = it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                }
             }
-            Button(onClick = { shareJson(context, state.items) }, modifier = Modifier.padding(start = 8.dp)) {
-                Text(stringResource(R.string.reports_export_json))
-            }
-        }
-
-        state.errorMessage?.let {
-            Text(text = it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
         }
 
         if (state.isLoading && state.items.isEmpty()) {
-            CircularProgressIndicator(modifier = Modifier.padding(top = 32.dp))
+            item(key = "loading") { CircularProgressIndicator(modifier = Modifier.padding(top = 32.dp)) }
         } else {
-            ReportTotalsRow(state.items)
-            LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
-                items(state.items.take(REPORT_DISPLAY_LIMIT)) { item ->
-                    ReportItemRow(item)
-                    HorizontalDivider()
-                }
-                if (state.items.size > REPORT_DISPLAY_LIMIT) {
-                    item { RowsNotice(state.items.size, R.string.reports_rows_notice) }
-                }
+            item(key = "totals") { Column(modifier = Modifier.padding(bottom = 8.dp)) { ReportTotalsRow(state.items) } }
+            items(state.items.take(REPORT_DISPLAY_LIMIT)) { item ->
+                ReportItemRow(item)
+                HorizontalDivider()
+            }
+            if (state.items.size > REPORT_DISPLAY_LIMIT) {
+                item(key = "notice") { RowsNotice(state.items.size, R.string.reports_rows_notice) }
             }
         }
     }
