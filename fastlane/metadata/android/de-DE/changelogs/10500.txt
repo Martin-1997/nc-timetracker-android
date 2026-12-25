@@ -1,0 +1,4 @@
+- Neue App-ID: Android behandelt dies als neue App. Bei 1.4.2 oder älter: diese Version installieren, neu anmelden und die alte App deinstallieren. Deine Daten bleiben auf deinem Nextcloud-Server.
+- Berichte: Die Filter scrollen jetzt mit den Ergebnissen, für mehr Platz.
+- Die Zeile mit dem Datumsbereich wird auf schmalen Displays nicht mehr gequetscht.
+- Fehlende Übersetzungen ergänzt; Datumsangaben folgen der App-Sprache.

@@ -46,8 +46,8 @@ android {
         applicationId = "com.zeitler_it.nc_timetracker_android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10402
-        versionName = "1.4.2"
+        versionCode = 10500
+        versionName = "1.5.0"
 
         testInstrumentationRunner = "com.zeitler_it.nc_timetracker_android.HiltTestRunner"
     }

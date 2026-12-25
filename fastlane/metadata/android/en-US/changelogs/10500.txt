@@ -1,0 +1,4 @@
+- New app ID: Android treats this as a new app. If you have 1.4.2 or older, install this version, sign in again and uninstall the old app. Your data stays on your Nextcloud server.
+- Reports: the filters now scroll with the results, leaving more room for them.
+- The date range row no longer gets squeezed on narrow screens.
+- Translated labels that were still in English; dates follow the app's language.
